@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit a project request · Intake Action Desk</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a class="brand" href="/">Intake Action Desk</a><a href="/desk">Open review desk →</a></header>
+<main class="public">
+  <section class="intro">
+    <p class="eyebrow">Project intake</p>
+    <h1>Tell us what you need.</h1>
+    <p>Send your project brief to the team. You’ll get a reference number after it reaches the review desk.</p>
+    <ol><li>Submit a brief</li><li>Team reviews the request</li><li>Approved requests get a follow-up</li></ol>
+    <small>Portfolio demo by Anwar Hussein · Use sample details</small>
+  </section>
+  <form id="request" class="card stack">
+    <h2>New request</h2>
+    <label>Your name<input name="name" maxlength="80" required autocomplete="name"></label>
+    <label>Work email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+    <label>Request type<select name="topic" required><option value="">Choose a type</option><option>Website</option><option>Automation</option><option>Integration</option><option>Other</option></select></label>
+    <label>Project brief<textarea name="summary" maxlength="1800" rows="5" required placeholder="What process should the team improve?"></textarea></label>
+    <div class="actions"><button type="submit">Send request</button><button type="button" class="secondary" id="sample">Use sample</button></div>
+    <p class="feedback" id="receipt" role="status"></p>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('#request');
+  const receipt = document.querySelector('#receipt');
+  const submit = form.querySelector('[type=submit]');
+  let previous;
+  document.querySelector('#sample').onclick = () => {
+    form.elements.name.value = 'Jordan Reed';
+    form.elements.email.value = 'jordan@example.test';
+    form.elements.topic.value = 'Automation';
+    form.elements.summary.value = 'We receive project requests in a shared inbox. We need a queue the team can review and assign.';
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    submit.disabled = true;
+    receipt.textContent = 'Sending to n8n…';
+    const details = Object.fromEntries(new FormData(form));
+    const fingerprint = JSON.stringify(details);
+    if (previous?.fingerprint !== fingerprint) previous = {fingerprint, id: crypto.randomUUID()};
+    try {
+      const reply = await fetch('/api/request', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...details, submission_id: previous.id})
+      });
+      const result = await reply.json();
+      if (!reply.ok) throw new Error(result.error || 'Request could not be sent.');
+      receipt.textContent = result.duplicate ? 'Already received. Reference #' + result.id : 'Request received. Reference #' + result.id;
+    } catch (error) {
+      receipt.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+</script>
+</body></html>

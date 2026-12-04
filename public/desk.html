@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review desk · Intake Action Desk</title><link rel="stylesheet" href="/style.css">
+<script defer src="/desk.js"></script>
+</head><body>
+<header><a class="brand" href="/desk">Intake Action Desk</a><a href="/">Open request form →</a></header>
+<main class="desk">
+  <div class="toolbar">
+    <div><p class="eyebrow">Operations</p><h1>Review desk</h1></div>
+    <div class="actions"><button id="run">Run follow-ups in n8n</button><button class="secondary" id="refresh">Refresh</button></div>
+  </div>
+  <p id="feedback" class="feedback" role="status"></p>
+  <section class="metrics" aria-label="Queue summary">
+    <div class="card"><span>Awaiting review</span><strong id="pending">–</strong></div>
+    <div class="card"><span>Open follow-ups</span><strong id="open">–</strong></div>
+    <div class="card"><span>Overdue</span><strong id="late">–</strong></div>
+  </section>
+  <section class="card board">
+    <div class="toolbar"><h2>Project requests</h2>
+      <label class="filter">Show<select id="filter"><option value="all">All requests</option><option value="pending">Awaiting review</option><option value="open">Open follow-ups</option><option value="overdue">Overdue</option><option value="done">Completed</option></select></label>
+    </div>
+    <div id="rows"></div>
+  </section>
+  <footer>Anwar Hussein · Intake Action Desk</footer>
+</main>
+<template id="row">
+  <article class="record">
+    <div class="record-title"><strong class="person"></strong><span class="badge"></span></div>
+    <p class="contact"></p><p class="brief"></p>
+    <div class="actions approve" hidden><button data-decision="approved">Approve</button><button class="secondary" data-decision="declined">Decline</button></div>
+    <form class="assignment" hidden>
+      <label>Owner<input name="owner" required maxlength="80"></label>
+      <label>Due date<input name="due" type="date" required></label>
+      <button class="secondary">Save assignment</button><button type="button" class="done">Mark done</button>
+    </form>
+    <p class="task-note"></p>
+  </article>
+</template>
+</body></html>

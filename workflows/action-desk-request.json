@@ -1,0 +1,95 @@
+{
+  "id": "ActionIntake8412",
+  "name": "Website Request Intake",
+  "nodes": [
+    {
+      "name": "Receive website request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "94d17a95-7ff8-46c5-801b-b6e4b459bbd0",
+      "parameters": {
+        "path": "action-desk-request",
+        "httpMethod": "POST",
+        "responseMode": "responseNode"
+      },
+      "webhookId": "e1e4c64b-d78c-42ae-8a82-b9b6ef5fbbe7"
+    },
+    {
+      "name": "Save request once",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        270,
+        0
+      ],
+      "id": "b75bc8da-e6c1-47fe-a0ce-cc779fafe4a3",
+      "parameters": {
+        "url": "http://127.0.0.1:8790/internal/record",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "contentType": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 12000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Return result to website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        550,
+        0
+      ],
+      "id": "2cfde9cc-572f-43ab-974b-561ea709dc2b",
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive website request": {
+      "main": [
+        [
+          {
+            "node": "Save request once",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save request once": {
+      "main": [
+        [
+          {
+            "node": "Return result to website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
